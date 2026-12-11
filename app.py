@@ -2,7 +2,6 @@
 import json
 import os
 import re
-import textwrap
 from typing import Any
 
 import streamlit as st
@@ -15,452 +14,456 @@ from groq import Groq
 
 st.set_page_config(
     page_title="QUIZFORM | AI Assessment Studio",
-    page_icon=None,
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
 MODEL_ID = "openai/gpt-oss-20b"
-APP_NAME = "QUIZFORM"
 
 
 # ============================================================
-# PREMIUM INTERFACE STYLING
+# CUSTOM CSS
 # ============================================================
 
-st.markdown(
-    """
-    <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
-    :root {
-        --ink: #101828;
-        --muted: #667085;
-        --paper: #f4f6fb;
-        --white: #ffffff;
-        --line: #e5e9f2;
-        --blue: #3659e3;
-        --blue-dark: #2444c7;
-        --navy: #111a33;
-        --soft-blue: #edf1ff;
-        --green: #16845b;
-        --red: #c43d52;
-    }
+:root {
+    --ink: #101828;
+    --muted: #667085;
+    --blue: #3659e3;
+    --navy: #111a33;
+}
 
-    html, body, [class*="css"] {
-        font-family: 'DM Sans', sans-serif;
-        color: var(--ink);
-    }
+html, body, [class*="css"] {
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+}
 
-    .stApp {
-        background:
-            radial-gradient(ellipse at 78% 0%, rgba(91,119,235,.10), transparent 30%),
-            linear-gradient(145deg, #f7f8fc 0%, #eef1f8 100%);
-    }
+.stApp {
+    background:
+        radial-gradient(ellipse at 78% 0%, rgba(91,119,235,.10), transparent 30%),
+        linear-gradient(145deg, #f7f8fc 0%, #eef1f8 100%);
+}
 
-    #MainMenu, footer {
-        visibility: hidden;
-    }
+#MainMenu, footer {
+    visibility: hidden;
+}
 
-    header[data-testid="stHeader"] {
-        background: rgba(247,248,252,.82);
-        backdrop-filter: blur(14px);
-    }
+header[data-testid="stHeader"] {
+    background: rgba(247,248,252,.82);
+    backdrop-filter: blur(14px);
+}
 
-    .block-container {
-        max-width: 1260px;
-        padding-top: 2.1rem;
-        padding-bottom: 4rem;
-    }
+.block-container {
+    max-width: 1260px;
+    padding-top: 2.1rem;
+    padding-bottom: 4rem;
+}
 
-    [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #111a33 0%, #18254a 100%);
-        border-right: 1px solid rgba(255,255,255,.08);
-    }
+/* SIDEBAR */
 
-    [data-testid="stSidebar"] * {
-        color: #eef2ff !important;
-    }
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #111a33 0%, #18254a 100%);
+    border-right: 1px solid rgba(255,255,255,.08);
+}
 
-    [data-testid="stSidebar"] .stCaption {
-        color: #aeb9d8 !important;
-    }
+[data-testid="stSidebar"] * {
+    color: #eef2ff !important;
+}
 
-    [data-testid="stSidebar"] hr {
-        border-color: rgba(255,255,255,.14);
-    }
+[data-testid="stSidebar"] .stCaption {
+    color: #aeb9d8 !important;
+}
 
-    .brand-row {
-        display: flex;
-        align-items: center;
-        gap: 11px;
-        margin: 0 0 1.8rem 0;
-    }
+[data-testid="stSidebar"] hr {
+    border-color: rgba(255,255,255,.14);
+}
 
-    .brand-mark {
-        width: 38px;
-        height: 38px;
-        border-radius: 12px;
-        background: linear-gradient(145deg,#7890ff,#3659e3 62%,#203bb3);
-        box-shadow: 0 8px 18px rgba(54,89,227,.32),
-        inset 0 1px 1px rgba(255,255,255,.55);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-family: Manrope,sans-serif;
-        font-weight: 800;
-        font-size: 17px;
-    }
+.brand-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 0 0 1.8rem 0;
+}
 
-    .brand-name {
-        color: #fff;
-        font-family: Manrope,sans-serif;
-        font-weight: 800;
-        letter-spacing: 2.2px;
-        font-size: 15px;
-        line-height: 1.1;
-    }
+.brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(145deg,#7890ff,#3659e3 62%,#203bb3);
+    box-shadow: 0 8px 18px rgba(54,89,227,.32),
+                inset 0 1px 1px rgba(255,255,255,.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white !important;
+    font-family: Manrope,sans-serif;
+    font-weight: 800;
+    font-size: 17px;
+}
 
-    .brand-sub {
-        color: #aeb9d8;
-        font-size: 10px;
-        letter-spacing: 1.7px;
-        margin-top: 4px;
-    }
+.brand-name {
+    color: #fff !important;
+    font-family: Manrope,sans-serif;
+    font-weight: 800;
+    letter-spacing: 2.2px;
+    font-size: 15px;
+    line-height: 1.1;
+}
 
-    .hero {
-        position: relative;
-        overflow: hidden;
-        border-radius: 26px;
-        padding: 36px 40px 34px;
-        color: white;
-        background:
-            radial-gradient(circle at 84% 20%, rgba(138,160,255,.32), transparent 24%),
-            radial-gradient(circle at 100% 100%, rgba(69,104,226,.40), transparent 32%),
-            linear-gradient(125deg,#111a33 0%,#1a2a55 56%,#243d83 100%);
-        box-shadow: 0 22px 48px rgba(22,35,78,.20),
-        inset 0 1px 0 rgba(255,255,255,.14);
-        border: 1px solid rgba(255,255,255,.10);
-        margin-bottom: 25px;
-    }
+.brand-sub {
+    color: #aeb9d8 !important;
+    font-size: 10px;
+    letter-spacing: 1.7px;
+    margin-top: 4px;
+}
 
-    .hero:after {
-        content: "";
-        position: absolute;
-        width: 300px;
-        height: 300px;
-        right: -90px;
-        top: -140px;
-        border-radius: 50%;
-        border: 1px solid rgba(255,255,255,.16);
-        box-shadow: 0 0 0 28px rgba(255,255,255,.025),
-        0 0 0 58px rgba(255,255,255,.02);
-    }
+.sidebar-note {
+    border: 1px solid rgba(255,255,255,.13);
+    background: rgba(255,255,255,.06);
+    border-radius: 13px;
+    padding: 13px;
+    color: #d6def5 !important;
+    font-size: 11px;
+    line-height: 1.7;
+}
 
-    .hero-kicker {
-        color: #b9c8ff;
-        text-transform: uppercase;
-        letter-spacing: 2.4px;
-        font-size: 10px;
-        font-weight: 700;
-    }
+.sidebar-note b {
+    color: #ffffff !important;
+}
 
-    .hero h1 {
-        color: #fff;
-        font-family: Manrope,sans-serif;
-        font-size: clamp(31px,4vw,48px);
-        letter-spacing: -1.8px;
-        line-height: 1.08;
-        margin: 13px 0 12px;
-        font-weight: 800;
-    }
+/* HERO */
 
-    .hero p {
-        color: #d5ddf7;
-        font-size: 14px;
-        line-height: 1.7;
-        max-width: 620px;
-        margin: 0;
-    }
+.hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 26px;
+    padding: 36px 40px 34px;
+    color: white;
+    background:
+        radial-gradient(circle at 84% 20%, rgba(138,160,255,.32), transparent 24%),
+        radial-gradient(circle at 100% 100%, rgba(69,104,226,.40), transparent 32%),
+        linear-gradient(125deg,#111a33 0%,#1a2a55 56%,#243d83 100%);
+    box-shadow: 0 22px 48px rgba(22,35,78,.20),
+                inset 0 1px 0 rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.10);
+    margin-bottom: 25px;
+}
 
-    .hero-chip {
-        display: inline-block;
-        margin-top: 22px;
-        padding: 8px 12px;
-        border: 1px solid rgba(255,255,255,.20);
-        border-radius: 99px;
-        color: #e8edff;
-        background: rgba(255,255,255,.08);
-        font-size: 11px;
-        letter-spacing: .3px;
-    }
+.hero:after {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    right: -90px;
+    top: -140px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.16);
+    box-shadow: 0 0 0 28px rgba(255,255,255,.025),
+                0 0 0 58px rgba(255,255,255,.02);
+    pointer-events: none;
+}
 
-    .section-heading {
-        font-family: Manrope,sans-serif;
-        font-size: 19px;
-        font-weight: 800;
-        letter-spacing: -.5px;
-        color: #18223c;
-        margin: 0 0 5px;
-    }
+.hero-kicker {
+    color: #b9c8ff !important;
+    text-transform: uppercase;
+    letter-spacing: 2.4px;
+    font-size: 10px;
+    font-weight: 700;
+}
 
-    .section-sub {
-        font-size: 12px;
-        color: #78839a;
-        margin-bottom: 16px;
-    }
+.hero h1 {
+    color: #fff !important;
+    font-family: Manrope,sans-serif;
+    font-size: clamp(31px,4vw,48px);
+    letter-spacing: -1.8px;
+    line-height: 1.08;
+    margin: 13px 0 12px;
+    font-weight: 800;
+}
 
-    .surface {
-        background: linear-gradient(145deg,#ffffff 0%,#f9faff 100%);
-        border: 1px solid #e6eaf3;
-        border-radius: 20px;
-        box-shadow: 0 12px 28px rgba(31,48,91,.07),
-        0 2px 5px rgba(31,48,91,.035),
-        inset 0 1px 0 #fff;
-        padding: 22px 24px;
-    }
+.hero p {
+    color: #d5ddf7 !important;
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 620px;
+    margin: 0;
+}
 
-    .metric {
-        background: linear-gradient(145deg,#fff,#f5f7ff);
-        border: 1px solid #e5e9f4;
-        border-radius: 17px;
-        padding: 17px 19px;
-        box-shadow: 0 8px 20px rgba(31,48,91,.055),
-        inset 0 1px 0 #fff;
-    }
+.hero-chip {
+    display: inline-block;
+    margin-top: 22px;
+    padding: 8px 12px;
+    border: 1px solid rgba(255,255,255,.20);
+    border-radius: 99px;
+    color: #e8edff !important;
+    background: rgba(255,255,255,.08);
+    font-size: 11px;
+    letter-spacing: .3px;
+}
 
-    .metric-label {
-        font-size: 10px;
-        text-transform: uppercase;
-        letter-spacing: 1.3px;
-        color: #7d879b;
-        font-weight: 700;
-    }
+/* SECTION HEADINGS */
 
-    .metric-value {
-        font-family: Manrope,sans-serif;
-        font-size: 25px;
-        font-weight: 800;
-        color: #18223c;
-        margin-top: 5px;
-    }
+.section-heading {
+    font-family: Manrope,sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+    color: #18223c;
+    margin: 0 0 5px;
+}
 
-    .metric-note {
-        font-size: 10px;
-        color: #8a94a8;
-        margin-top: 2px;
-    }
+.section-sub {
+    font-size: 12px;
+    color: #78839a;
+    margin-bottom: 16px;
+}
 
-    .question-card {
-        background: linear-gradient(145deg,#fff 0%,#f8faff 100%);
-        border: 1px solid #e2e7f2;
-        border-radius: 22px;
-        padding: 25px 27px;
-        margin: 15px 0;
-        box-shadow: 0 16px 34px rgba(30,47,91,.085),
-        0 3px 7px rgba(30,47,91,.035),
-        inset 0 1px 0 white;
-    }
+/* CARDS */
 
-    .question-label {
-        font-size: 10px;
-        text-transform: uppercase;
-        letter-spacing: 1.7px;
-        color: #5269c9;
-        font-weight: 800;
-    }
+.surface {
+    background: linear-gradient(145deg,#ffffff 0%,#f9faff 100%);
+    border: 1px solid #e6eaf3;
+    border-radius: 20px;
+    box-shadow: 0 12px 28px rgba(31,48,91,.07),
+                0 2px 5px rgba(31,48,91,.035),
+                inset 0 1px 0 #fff;
+    padding: 22px 24px;
+}
 
-    .question-text {
-        font-family: Manrope,sans-serif;
-        font-size: 21px;
-        line-height: 1.48;
-        font-weight: 750;
-        color: #17213a;
-        margin-top: 10px;
-    }
+.metric {
+    background: linear-gradient(145deg,#fff,#f5f7ff);
+    border: 1px solid #e5e9f4;
+    border-radius: 17px;
+    padding: 17px 19px;
+    box-shadow: 0 8px 20px rgba(31,48,91,.055),
+                inset 0 1px 0 #fff;
+}
 
-    .question-meta {
-        font-size: 11px;
-        color: #8993a7;
-        margin-top: 12px;
-    }
+.metric-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    color: #7d879b;
+    font-weight: 700;
+}
 
-    .progress-track {
-        height: 7px;
-        background: #e7ebf4;
-        border-radius: 20px;
-        overflow: hidden;
-        margin: 10px 0 17px;
-    }
+.metric-value {
+    font-family: Manrope,sans-serif;
+    font-size: 25px;
+    font-weight: 800;
+    color: #18223c;
+    margin-top: 5px;
+}
 
-    .progress-fill {
-        height: 100%;
-        border-radius: 20px;
-        background: linear-gradient(90deg,#6e86ff,#3659e3);
-        box-shadow: 0 2px 8px rgba(54,89,227,.28);
-    }
+.metric-note {
+    font-size: 10px;
+    color: #8a94a8;
+    margin-top: 2px;
+}
 
-    .result-hero {
-        background:
-            radial-gradient(circle at 90% 10%,rgba(134,157,255,.27),transparent 25%),
-            linear-gradient(130deg,#111a33,#243d83);
-        border-radius: 23px;
-        padding: 30px;
-        color: white;
-        box-shadow: 0 18px 36px rgba(22,35,78,.18),
-        inset 0 1px 0 rgba(255,255,255,.15);
-    }
+/* QUESTIONS */
 
-    .result-hero h2 {
-        font-family: Manrope,sans-serif;
-        color: white;
-        font-size: 32px;
-        margin: 0 0 7px;
-        font-weight: 800;
-    }
+.question-card {
+    background: linear-gradient(145deg,#fff 0%,#f8faff 100%);
+    border: 1px solid #e2e7f2;
+    border-radius: 22px;
+    padding: 25px 27px;
+    margin: 15px 0;
+    box-shadow: 0 16px 34px rgba(30,47,91,.085),
+                0 3px 7px rgba(30,47,91,.035),
+                inset 0 1px 0 white;
+}
 
-    .result-hero p {
-        color: #d5ddf7;
-        margin: 0;
-        font-size: 13px;
-    }
+.question-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.7px;
+    color: #5269c9;
+    font-weight: 800;
+}
 
-    .status-pill {
-        display: inline-block;
-        padding: 5px 9px;
-        border-radius: 30px;
-        font-size: 10px;
-        font-weight: 800;
-        letter-spacing: .5px;
-    }
+.question-text {
+    font-family: Manrope,sans-serif;
+    font-size: 21px;
+    line-height: 1.48;
+    font-weight: 750;
+    color: #17213a;
+    margin-top: 10px;
+}
 
-    .correct-pill {
-        background: #e7f6ef;
-        color: #16734f;
-    }
+.question-meta {
+    font-size: 11px;
+    color: #8993a7;
+    margin-top: 12px;
+}
 
-    .wrong-pill {
-        background: #fff0f1;
-        color: #b73549;
-    }
+.progress-track {
+    height: 7px;
+    background: #e7ebf4;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 10px 0 17px;
+}
 
-    .neutral-pill {
-        background: #edf1ff;
-        color: #4058c5;
-    }
+.progress-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg,#6e86ff,#3659e3);
+    box-shadow: 0 2px 8px rgba(54,89,227,.28);
+}
 
-    div.stButton > button {
-        border-radius: 11px;
-        border: 1px solid #dce2ef;
-        min-height: 42px;
-        font-weight: 700;
-        font-size: 12px;
-        letter-spacing: .15px;
-        transition: all .18s ease;
-        box-shadow: 0 3px 8px rgba(31,48,91,.045);
-    }
+/* RESULTS */
 
-    div.stButton > button:hover {
-        border-color: #9aabf7;
-        color: #2948c8;
-        transform: translateY(-1px);
-        box-shadow: 0 8px 16px rgba(54,89,227,.12);
-    }
+.result-hero {
+    background:
+        radial-gradient(circle at 90% 10%,rgba(134,157,255,.27),transparent 25%),
+        linear-gradient(130deg,#111a33,#243d83);
+    border-radius: 23px;
+    padding: 30px;
+    color: white;
+    box-shadow: 0 18px 36px rgba(22,35,78,.18),
+                inset 0 1px 0 rgba(255,255,255,.15);
+}
 
-    div.stButton > button[kind="primary"] {
-        background: linear-gradient(135deg,#526ff0,#3153d7);
-        color: #fff;
-        border: 1px solid #3858d5;
-        box-shadow: 0 8px 16px rgba(54,89,227,.23);
-    }
+.result-hero h2 {
+    font-family: Manrope,sans-serif;
+    color: white !important;
+    font-size: 32px;
+    margin: 0 0 7px;
+    font-weight: 800;
+}
 
-    div.stButton > button[kind="primary"]:hover {
-        background: linear-gradient(135deg,#4564e8,#2444c7);
-        color: #fff;
-    }
+.result-hero p {
+    color: #d5ddf7 !important;
+    margin: 0;
+    font-size: 13px;
+}
 
-    div[data-testid="stTextInput"] input,
-    div[data-testid="stNumberInput"] input,
-    div[data-testid="stSelectbox"] > div,
-    div[data-testid="stTextArea"] textarea {
-        border-radius: 11px !important;
-    }
+.status-pill {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
 
-    div[role="radiogroup"] {
-        gap: 9px;
-    }
+.correct-pill {
+    background: #e7f6ef;
+    color: #16734f;
+}
 
-    div[role="radiogroup"] label {
-        background: #fff;
-        border: 1px solid #e3e8f2;
-        border-radius: 12px;
-        padding: 11px 14px;
-        transition: all .15s ease;
-    }
+.wrong-pill {
+    background: #fff0f1;
+    color: #b73549;
+}
 
-    div[role="radiogroup"] label:hover {
-        border-color: #aab8f5;
-        background: #f8f9ff;
-    }
+.small-muted {
+    font-size: 11px;
+    color: #8791a5;
+}
 
-    div[role="radiogroup"] label[data-checked="true"] {
-        border-color: #5873eb;
-        background: #f0f3ff;
-        box-shadow: 0 0 0 2px rgba(83,111,232,.08);
-    }
+.footer-line {
+    text-align: center;
+    color: #98a1b3;
+    font-size: 10px;
+    letter-spacing: 1px;
+    margin-top: 42px;
+}
 
-    .sidebar-note {
-        border: 1px solid rgba(255,255,255,.13);
-        background: rgba(255,255,255,.06);
-        border-radius: 13px;
-        padding: 13px;
-        color: #d6def5;
-        font-size: 11px;
-        line-height: 1.6;
-    }
+/* BUTTONS */
 
-    .footer-line {
-        text-align: center;
-        color: #98a1b3;
-        font-size: 10px;
-        letter-spacing: 1px;
-        margin-top: 42px;
-    }
+div.stButton > button {
+    border-radius: 11px;
+    border: 1px solid #dce2ef;
+    min-height: 42px;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: .15px;
+    transition: all .18s ease;
+    box-shadow: 0 3px 8px rgba(31,48,91,.045);
+}
 
-    .small-muted {
-        font-size: 11px;
-        color: #8791a5;
-    }
+div.stButton > button:hover {
+    border-color: #9aabf7;
+    color: #2948c8;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 16px rgba(54,89,227,.12);
+}
 
-    /* SIDEBAR BUTTON FIX */
+div.stButton > button[kind="primary"] {
+    background: linear-gradient(135deg,#526ff0,#3153d7);
+    color: #fff;
+    border: 1px solid #3858d5;
+    box-shadow: 0 8px 16px rgba(54,89,227,.23);
+}
 
-    [data-testid="stSidebar"] div.stButton > button {
-        background: linear-gradient(135deg, #526ff0, #3153d7) !important;
-        color: #ffffff !important;
-        border: 1px solid #5873eb !important;
-        box-shadow: 0 6px 15px rgba(54, 89, 227, 0.25) !important;
-    }
+div.stButton > button[kind="primary"]:hover {
+    background: linear-gradient(135deg,#4564e8,#2444c7);
+    color: #fff;
+}
 
-    [data-testid="stSidebar"] div.stButton > button:hover {
-        background: linear-gradient(135deg, #4564e8, #2444c7) !important;
-        color: #ffffff !important;
-        transform: translateY(-1px);
-    }
+[data-testid="stSidebar"] div.stButton > button {
+    background: linear-gradient(135deg,#526ff0,#3153d7) !important;
+    color: #ffffff !important;
+    border: 1px solid #5873eb !important;
+    box-shadow: 0 6px 15px rgba(54,89,227,.25) !important;
+}
 
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+[data-testid="stSidebar"] div.stButton > button:hover {
+    background: linear-gradient(135deg,#4564e8,#2444c7) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+/* INPUTS */
+
+div[data-testid="stTextInput"] input,
+div[data-testid="stNumberInput"] input,
+div[data-testid="stSelectbox"] > div,
+div[data-testid="stTextArea"] textarea {
+    border-radius: 11px !important;
+}
+
+div[role="radiogroup"] {
+    gap: 9px;
+}
+
+div[role="radiogroup"] label {
+    background: #fff;
+    border: 1px solid #e3e8f2;
+    border-radius: 12px;
+    padding: 11px 14px;
+    transition: all .15s ease;
+}
+
+div[role="radiogroup"] label:hover {
+    border-color: #aab8f5;
+    background: #f8f9ff;
+}
+
+div[role="radiogroup"] label[data-checked="true"] {
+    border-color: #5873eb;
+    background: #f0f3ff;
+    box-shadow: 0 0 0 2px rgba(83,111,232,.08);
+}
+</style>
+""", unsafe_allow_html=True)
 
 
 # ============================================================
 # HELPER FUNCTIONS
 # ============================================================
 
-def get_api_key() -> str | None:
-    """Read the API key from Streamlit secrets or environment."""
+def render_html(content: str) -> None:
+    """Render HTML directly instead of displaying its source."""
+    st.html(content)
 
+
+def get_api_key() -> str | None:
     try:
         secret_key = st.secrets.get("GROQ_API_KEY", "")
     except Exception:
@@ -470,8 +473,6 @@ def get_api_key() -> str | None:
 
 
 def clean_json_response(raw: str) -> dict[str, Any]:
-    """Parse JSON even if the model adds Markdown fences."""
-
     cleaned = raw.strip()
 
     cleaned = re.sub(
@@ -508,7 +509,7 @@ def clean_json_response(raw: str) -> dict[str, Any]:
 
 def validate_quiz(
     data: dict[str, Any],
-    requested_count: int
+    requested_count: int,
 ) -> list[dict[str, Any]]:
 
     questions = data.get("questions")
@@ -557,18 +558,16 @@ def validate_quiz(
         if len(normalized) != 4 or answer not in normalized:
             continue
 
-        validated.append(
-            {
-                "question": question,
-                "options": normalized,
-                "answer": answer,
-                "explanation": explanation or
-                "Review the concept and compare it with the correct option.",
-            }
-        )
+        validated.append({
+            "question": question,
+            "options": normalized,
+            "answer": answer,
+            "explanation": explanation or (
+                "Review the concept and compare it with the correct option."
+            ),
+        })
 
     if len(validated) < requested_count:
-
         raise ValueError(
             f"The AI returned {len(validated)} valid questions "
             f"out of {requested_count}. Please try again."
@@ -580,13 +579,12 @@ def validate_quiz(
 def generate_quiz(
     topic: str,
     difficulty: str,
-    count: int
+    count: int,
 ) -> list[dict[str, Any]]:
 
     api_key = get_api_key()
 
     if not api_key:
-
         raise RuntimeError(
             "Groq API key is missing. Add GROQ_API_KEY in "
             "Streamlit Cloud → App settings → Secrets."
@@ -609,7 +607,6 @@ Requirements:
 - Distractors must be credible but incorrect.
 - Include a concise explanation for the correct answer.
 - Match the requested difficulty consistently.
-- Do not include an introduction, conclusion or markdown.
 - Return valid JSON only.
 
 Required JSON structure:
@@ -632,7 +629,6 @@ Required JSON structure:
 """
 
     try:
-
         completion = client.chat.completions.create(
             model=MODEL_ID,
             messages=[
@@ -658,21 +654,18 @@ Required JSON structure:
         message = str(exc)
 
         if "429" in message or "rate_limit" in message.lower():
-
             raise RuntimeError(
                 "Groq's free-tier rate limit has been reached. "
                 "Wait for the limit to reset and try again."
             ) from exc
 
         if "401" in message or "authentication" in message.lower():
-
             raise RuntimeError(
                 "Groq rejected the API key. Check GROQ_API_KEY "
                 "in Streamlit Secrets."
             ) from exc
 
         if "404" in message or "model_not_found" in message.lower():
-
             raise RuntimeError(
                 f"Groq could not access model {MODEL_ID}. "
                 "Check current model access in your Groq account."
@@ -699,14 +692,13 @@ def reset_to_setup() -> None:
         "quiz_topic",
         "quiz_difficulty",
     ):
-
         st.session_state.pop(key, None)
 
 
 def start_quiz(
     topic: str,
     difficulty: str,
-    count: int
+    count: int,
 ) -> None:
 
     with st.spinner("Building your assessment..."):
@@ -745,18 +737,15 @@ def score_quiz() -> tuple[int, int]:
 
 with st.sidebar:
 
-    st.markdown(
-        textwrap.dedent("""
-        <div class="brand-row">
-            <div class="brand-mark">Q</div>
-            <div>
-                <div class="brand-name">QUIZFORM</div>
-                <div class="brand-sub">ASSESSMENT STUDIO</div>
-            </div>
+    render_html("""
+    <div class="brand-row">
+        <div class="brand-mark">Q</div>
+        <div>
+            <div class="brand-name">QUIZFORM</div>
+            <div class="brand-sub">ASSESSMENT STUDIO</div>
         </div>
-        """),
-        unsafe_allow_html=True,
-    )
+    </div>
+    """)
 
     st.markdown("### Workspace")
 
@@ -769,16 +758,13 @@ with st.sidebar:
 
     st.markdown("**AI engine**")
 
-    st.markdown(
-        textwrap.dedent(f"""
-        <div class="sidebar-note">
-            <b>Groq Cloud</b><br>
-            Model: {MODEL_ID}<br>
-            Hosted inference · No local model required
-        </div>
-        """),
-        unsafe_allow_html=True,
-    )
+    render_html(f"""
+    <div class="sidebar-note">
+        <b>Groq Cloud</b><br>
+        Model: {MODEL_ID}<br>
+        Hosted inference · No local model required
+    </div>
+    """)
 
     st.markdown("")
 
@@ -795,42 +781,40 @@ with st.sidebar:
 
     if st.button(
         "Create a new assessment",
-        use_container_width=True
+        use_container_width=True,
     ):
-
         reset_to_setup()
         st.rerun()
 
 
 # ============================================================
-# MAIN HEADER
+# MAIN HERO SECTION
 # ============================================================
 
-st.markdown(
-    textwrap.dedent("""
-    <div class="hero">
-        <div class="hero-kicker">
-            AI-powered learning workspace
-        </div>
+render_html("""
+<div class="hero">
 
-        <h1>Knowledge, put<br>to the test.</h1>
-
-        <p>
-            Build a focused assessment around any subject.
-            Work through carefully structured questions,
-            track your progress and understand the reasoning
-            behind every answer.
-        </p>
-
-        <span class="hero-chip">
-            PERSONALISED ASSESSMENTS
-            &nbsp; / &nbsp;
-            INSTANT FEEDBACK
-        </span>
+    <div class="hero-kicker">
+        AI-powered learning workspace
     </div>
-    """),
-    unsafe_allow_html=True,
-)
+
+    <h1>Knowledge, put<br>to the test.</h1>
+
+    <p>
+        Build a focused assessment around any subject.
+        Work through carefully structured questions,
+        track your progress and understand the reasoning
+        behind every answer.
+    </p>
+
+    <span class="hero-chip">
+        PERSONALISED ASSESSMENTS
+        &nbsp; / &nbsp;
+        INSTANT FEEDBACK
+    </span>
+
+</div>
+""")
 
 
 # ============================================================
@@ -843,6 +827,10 @@ if "quiz_data" not in st.session_state:
         [1.25, 0.75],
         gap="large",
     )
+
+    # --------------------------------------------------------
+    # LEFT: CONFIGURATION
+    # --------------------------------------------------------
 
     with left:
 
@@ -872,7 +860,6 @@ if "quiz_data" not in st.session_state:
             col_a, col_b = st.columns(2)
 
             with col_a:
-
                 difficulty = st.selectbox(
                     "Difficulty",
                     ["Easy", "Medium", "Hard"],
@@ -880,7 +867,6 @@ if "quiz_data" not in st.session_state:
                 )
 
             with col_b:
-
                 count = st.selectbox(
                     "Number of questions",
                     [5, 8, 10, 12],
@@ -906,7 +892,6 @@ if "quiz_data" not in st.session_state:
                 else:
 
                     try:
-
                         start_quiz(
                             topic.strip(),
                             difficulty,
@@ -916,8 +901,11 @@ if "quiz_data" not in st.session_state:
                         st.rerun()
 
                     except Exception as exc:
-
                         st.error(str(exc))
+
+    # --------------------------------------------------------
+    # RIGHT: ASSESSMENT OVERVIEW
+    # --------------------------------------------------------
 
     with right:
 
@@ -933,85 +921,81 @@ if "quiz_data" not in st.session_state:
             unsafe_allow_html=True,
         )
 
-        st.markdown(
-            textwrap.dedent("""
-            <div class="surface">
+        render_html("""
+        <div class="surface">
 
-                <div class="metric-label">
-                    QUESTION FORMAT
-                </div>
-
-                <div style="
-                    font-family:Manrope;
-                    font-size:22px;
-                    font-weight:800;
-                    color:#18223c;
-                    margin:5px 0 3px;
-                ">
-                    Single-answer MCQ
-                </div>
-
-                <div class="small-muted">
-                    Four answer choices · One correct response
-                </div>
-
-                <hr style="
-                    border:0;
-                    border-top:1px solid #e8ebf3;
-                    margin:18px 0;
-                ">
-
-                <div class="metric-label">
-                    LEARNING SUPPORT
-                </div>
-
-                <div style="
-                    font-size:13px;
-                    font-weight:700;
-                    color:#26324e;
-                    margin-top:7px;
-                ">
-                    Explanations included
-                </div>
-
-                <div class="small-muted">
-                    Review the reasoning after submitting.
-                </div>
-
-                <hr style="
-                    border:0;
-                    border-top:1px solid #e8ebf3;
-                    margin:18px 0;
-                ">
-
-                <div class="metric-label">
-                    SESSION FLOW
-                </div>
-
-                <div style="
-                    font-size:13px;
-                    font-weight:700;
-                    color:#26324e;
-                    margin-top:7px;
-                ">
-                    One question at a time
-                </div>
-
-                <div class="small-muted">
-                    Navigate at your own pace and submit when ready.
-                </div>
-
+            <div class="metric-label">
+                QUESTION FORMAT
             </div>
-            """),
-            unsafe_allow_html=True,
-        )
 
-    st.markdown(
-        '<div class="footer-line">'
-        'QUIZFORM &nbsp; · &nbsp; AI ASSESSMENT STUDIO'
-        '</div>',
-        unsafe_allow_html=True,
-    )
+            <div style="
+                font-family:Manrope;
+                font-size:22px;
+                font-weight:800;
+                color:#18223c;
+                margin:5px 0 3px;
+            ">
+                Single-answer MCQ
+            </div>
+
+            <div class="small-muted">
+                Four answer choices · One correct response
+            </div>
+
+            <hr style="
+                border:0;
+                border-top:1px solid #e8ebf3;
+                margin:18px 0;
+            ">
+
+            <div class="metric-label">
+                LEARNING SUPPORT
+            </div>
+
+            <div style="
+                font-size:13px;
+                font-weight:700;
+                color:#26324e;
+                margin-top:7px;
+            ">
+                Explanations included
+            </div>
+
+            <div class="small-muted">
+                Review the reasoning after submitting.
+            </div>
+
+            <hr style="
+                border:0;
+                border-top:1px solid #e8ebf3;
+                margin:18px 0;
+            ">
+
+            <div class="metric-label">
+                SESSION FLOW
+            </div>
+
+            <div style="
+                font-size:13px;
+                font-weight:700;
+                color:#26324e;
+                margin-top:7px;
+            ">
+                One question at a time
+            </div>
+
+            <div class="small-muted">
+                Navigate at your own pace and submit when ready.
+            </div>
+
+        </div>
+        """)
+
+    render_html("""
+    <div class="footer-line">
+        QUIZFORM &nbsp; · &nbsp; AI ASSESSMENT STUDIO
+    </div>
+    """)
 
 
 # ============================================================
@@ -1021,21 +1005,17 @@ if "quiz_data" not in st.session_state:
 else:
 
     questions = st.session_state.quiz_data
-
     total = len(questions)
 
     current = st.session_state.question_index
-
     submitted = st.session_state.quiz_submitted
 
     topic = st.session_state.quiz_topic
-
     difficulty = st.session_state.quiz_difficulty
 
     if not submitted:
 
         answered = len(st.session_state.answers)
-
         progress = answered / total
 
         metric_cols = st.columns(3)
@@ -1048,49 +1028,50 @@ else:
 
         for col, (label, value, note) in zip(
             metric_cols,
-            metrics
+            metrics,
         ):
 
             with col:
 
-                st.markdown(
-                    f'<div class="metric">'
-                    f'<div class="metric-label">{label}</div>'
-                    f'<div class="metric-value" '
-                    f'style="font-size:20px;">{value}</div>'
-                    f'<div class="metric-note">{note}</div>'
-                    f'</div>',
-                    unsafe_allow_html=True,
-                )
+                render_html(f"""
+                <div class="metric">
+                    <div class="metric-label">{label}</div>
+                    <div class="metric-value" style="font-size:20px;">
+                        {value}
+                    </div>
+                    <div class="metric-note">{note}</div>
+                </div>
+                """)
 
         st.markdown("")
 
-        st.markdown(
-            f'<div class="progress-track">'
-            f'<div class="progress-fill" '
-            f'style="width:{progress*100:.1f}%"></div>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
+        render_html(f"""
+        <div class="progress-track">
+            <div class="progress-fill"
+                 style="width:{progress * 100:.1f}%">
+            </div>
+        </div>
+        """)
 
         q = questions[current]
 
-        st.markdown(
-            f'<div class="question-card">'
-            f'<div class="question-label">'
-            f'QUESTION {current+1:02d} '
-            f'<span style="color:#a2aabd;">/ {total:02d}</span>'
-            f'</div>'
-            f'<div class="question-text">'
-            f'{q["question"]}'
-            f'</div>'
-            f'<div class="question-meta">'
-            f'Select one answer to continue. '
-            f'Your response is saved automatically.'
-            f'</div>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
+        render_html(f"""
+        <div class="question-card">
+            <div class="question-label">
+                QUESTION {current + 1:02d}
+                <span style="color:#a2aabd;">/ {total:02d}</span>
+            </div>
+
+            <div class="question-text">
+                {q["question"]}
+            </div>
+
+            <div class="question-meta">
+                Select one answer to continue.
+                Your response is saved automatically.
+            </div>
+        </div>
+        """)
 
         option_labels = {
             key: f"{key}   {value}"
@@ -1117,14 +1098,11 @@ else:
         )
 
         if selected:
-
             st.session_state.answers[current] = selected
 
         st.markdown("")
 
-        nav_left, nav_mid, nav_right = st.columns(
-            [1, 1, 1]
-        )
+        nav_left, nav_mid, nav_right = st.columns([1, 1, 1])
 
         with nav_left:
 
@@ -1133,7 +1111,6 @@ else:
                 disabled=current == 0,
                 use_container_width=True,
             ):
-
                 st.session_state.question_index = max(
                     0,
                     current - 1,
@@ -1143,14 +1120,16 @@ else:
 
         with nav_mid:
 
-            st.markdown(
-                f'<div style="text-align:center;'
-                f'padding-top:12px;color:#7d879b;'
-                f'font-size:11px;">'
-                f'{current+1} OF {total}'
-                f'</div>',
-                unsafe_allow_html=True,
-            )
+            render_html(f"""
+            <div style="
+                text-align:center;
+                padding-top:12px;
+                color:#7d879b;
+                font-size:11px;
+            ">
+                {current + 1} OF {total}
+            </div>
+            """)
 
         with nav_right:
 
@@ -1161,9 +1140,7 @@ else:
                     type="primary",
                     use_container_width=True,
                 ):
-
                     st.session_state.question_index = current + 1
-
                     st.rerun()
 
             else:
@@ -1183,7 +1160,6 @@ else:
                     else:
 
                         st.session_state.quiz_submitted = True
-
                         st.rerun()
 
         if len(st.session_state.answers) < total:
@@ -1246,14 +1222,13 @@ else:
                 "Revisit the core ideas, then try another assessment."
             )
 
-        st.markdown(
-            f'<div class="result-hero">'
-            f'<div class="hero-kicker">ASSESSMENT COMPLETE</div>'
-            f'<h2>{performance}</h2>'
-            f'<p>{description}</p>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
+        render_html(f"""
+        <div class="result-hero">
+            <div class="hero-kicker">ASSESSMENT COMPLETE</div>
+            <h2>{performance}</h2>
+            <p>{description}</p>
+        </div>
+        """)
 
         st.markdown("")
 
@@ -1262,27 +1237,25 @@ else:
         result_metrics = [
             (c1, "YOUR SCORE", f"{score}/{total}", "Correct responses"),
             (c2, "PERCENTAGE", f"{percentage}%", "Overall accuracy"),
-            (c3, "TO REVIEW", str(total-score), "Incorrect responses"),
+            (c3, "TO REVIEW", str(total - score), "Incorrect responses"),
         ]
 
         for col, label, value, note in result_metrics:
 
             with col:
 
-                st.markdown(
-                    f'<div class="metric">'
-                    f'<div class="metric-label">{label}</div>'
-                    f'<div class="metric-value">{value}</div>'
-                    f'<div class="metric-note">{note}</div>'
-                    f'</div>',
-                    unsafe_allow_html=True,
-                )
+                render_html(f"""
+                <div class="metric">
+                    <div class="metric-label">{label}</div>
+                    <div class="metric-value">{value}</div>
+                    <div class="metric-note">{note}</div>
+                </div>
+                """)
 
         st.markdown("")
 
         st.markdown(
-            '<div class="section-heading">'
-            'Answer review</div>',
+            '<div class="section-heading">Answer review</div>',
             unsafe_allow_html=True,
         )
 
@@ -1297,7 +1270,6 @@ else:
         for i, q in enumerate(questions):
 
             chosen = st.session_state.answers.get(i)
-
             correct = q["answer"]
 
             is_correct = chosen == correct
@@ -1315,15 +1287,15 @@ else:
             )
 
             with st.expander(
-                f"Question {i+1}: {q['question']}",
+                f"Question {i + 1}: {q['question']}",
                 expanded=(not is_correct),
             ):
 
-                st.markdown(
-                    f'<span class="status-pill {pill_class}">'
-                    f'{status}</span>',
-                    unsafe_allow_html=True,
-                )
+                render_html(f"""
+                <span class="status-pill {pill_class}">
+                    {status}
+                </span>
+                """)
 
                 st.markdown("")
 
@@ -1343,9 +1315,7 @@ else:
 
                     else:
 
-                        st.markdown(
-                            f"{key}. {value}"
-                        )
+                        st.markdown(f"{key}. {value}")
 
                 st.markdown("")
 
@@ -1364,9 +1334,7 @@ else:
                 type="primary",
                 use_container_width=True,
             ):
-
                 reset_to_setup()
-
                 st.rerun()
 
         with col_b:
@@ -1375,16 +1343,12 @@ else:
                 "Review questions again",
                 use_container_width=True,
             ):
-
                 st.session_state.quiz_submitted = False
-
                 st.session_state.question_index = 0
-
                 st.rerun()
 
-        st.markdown(
-            '<div class="footer-line">'
-            'QUIZFORM &nbsp; · &nbsp; SESSION RESULTS'
-            '</div>',
-            unsafe_allow_html=True,
-        )
+        render_html("""
+        <div class="footer-line">
+            QUIZFORM &nbsp; · &nbsp; SESSION RESULTS
+        </div>
+        """)
