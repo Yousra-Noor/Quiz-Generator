@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import textwrap
 from typing import Any
 
 import streamlit as st
@@ -90,347 +91,363 @@ st.markdown(
     }
 
     .brand-row {
-        display:flex;
-        align-items:center;
-        gap:11px;
-        margin:0 0 1.8rem 0;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin: 0 0 1.8rem 0;
     }
 
     .brand-mark {
-        width:38px;
-        height:38px;
-        border-radius:12px;
-        background:linear-gradient(145deg,#7890ff,#3659e3 62%,#203bb3);
-        box-shadow:0 8px 18px rgba(54,89,227,.32),
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(145deg,#7890ff,#3659e3 62%,#203bb3);
+        box-shadow: 0 8px 18px rgba(54,89,227,.32),
         inset 0 1px 1px rgba(255,255,255,.55);
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        color:white;
-        font-family:Manrope,sans-serif;
-        font-weight:800;
-        font-size:17px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-family: Manrope,sans-serif;
+        font-weight: 800;
+        font-size: 17px;
     }
 
     .brand-name {
-        color:#fff;
-        font-family:Manrope,sans-serif;
-        font-weight:800;
-        letter-spacing:2.2px;
-        font-size:15px;
-        line-height:1.1;
+        color: #fff;
+        font-family: Manrope,sans-serif;
+        font-weight: 800;
+        letter-spacing: 2.2px;
+        font-size: 15px;
+        line-height: 1.1;
     }
 
     .brand-sub {
-        color:#aeb9d8;
-        font-size:10px;
-        letter-spacing:1.7px;
-        margin-top:4px;
+        color: #aeb9d8;
+        font-size: 10px;
+        letter-spacing: 1.7px;
+        margin-top: 4px;
     }
 
     .hero {
-        position:relative;
-        overflow:hidden;
-        border-radius:26px;
-        padding:36px 40px 34px;
-        color:white;
+        position: relative;
+        overflow: hidden;
+        border-radius: 26px;
+        padding: 36px 40px 34px;
+        color: white;
         background:
             radial-gradient(circle at 84% 20%, rgba(138,160,255,.32), transparent 24%),
             radial-gradient(circle at 100% 100%, rgba(69,104,226,.40), transparent 32%),
             linear-gradient(125deg,#111a33 0%,#1a2a55 56%,#243d83 100%);
-        box-shadow:0 22px 48px rgba(22,35,78,.20),
+        box-shadow: 0 22px 48px rgba(22,35,78,.20),
         inset 0 1px 0 rgba(255,255,255,.14);
-        border:1px solid rgba(255,255,255,.10);
-        margin-bottom:25px;
+        border: 1px solid rgba(255,255,255,.10);
+        margin-bottom: 25px;
     }
 
     .hero:after {
-        content:"";
-        position:absolute;
-        width:300px;
-        height:300px;
-        right:-90px;
-        top:-140px;
-        border-radius:50%;
-        border:1px solid rgba(255,255,255,.16);
-        box-shadow:0 0 0 28px rgba(255,255,255,.025),
+        content: "";
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        right: -90px;
+        top: -140px;
+        border-radius: 50%;
+        border: 1px solid rgba(255,255,255,.16);
+        box-shadow: 0 0 0 28px rgba(255,255,255,.025),
         0 0 0 58px rgba(255,255,255,.02);
     }
 
     .hero-kicker {
-        color:#b9c8ff;
-        text-transform:uppercase;
-        letter-spacing:2.4px;
-        font-size:10px;
-        font-weight:700;
+        color: #b9c8ff;
+        text-transform: uppercase;
+        letter-spacing: 2.4px;
+        font-size: 10px;
+        font-weight: 700;
     }
 
     .hero h1 {
-        color:#fff;
-        font-family:Manrope,sans-serif;
-        font-size:clamp(31px,4vw,48px);
-        letter-spacing:-1.8px;
-        line-height:1.08;
-        margin:13px 0 12px;
-        font-weight:800;
+        color: #fff;
+        font-family: Manrope,sans-serif;
+        font-size: clamp(31px,4vw,48px);
+        letter-spacing: -1.8px;
+        line-height: 1.08;
+        margin: 13px 0 12px;
+        font-weight: 800;
     }
 
     .hero p {
-        color:#d5ddf7;
-        font-size:14px;
-        line-height:1.7;
-        max-width:620px;
-        margin:0;
+        color: #d5ddf7;
+        font-size: 14px;
+        line-height: 1.7;
+        max-width: 620px;
+        margin: 0;
     }
 
     .hero-chip {
-        display:inline-block;
-        margin-top:22px;
-        padding:8px 12px;
-        border:1px solid rgba(255,255,255,.20);
-        border-radius:99px;
-        color:#e8edff;
-        background:rgba(255,255,255,.08);
-        font-size:11px;
-        letter-spacing:.3px;
+        display: inline-block;
+        margin-top: 22px;
+        padding: 8px 12px;
+        border: 1px solid rgba(255,255,255,.20);
+        border-radius: 99px;
+        color: #e8edff;
+        background: rgba(255,255,255,.08);
+        font-size: 11px;
+        letter-spacing: .3px;
     }
 
     .section-heading {
-        font-family:Manrope,sans-serif;
-        font-size:19px;
-        font-weight:800;
-        letter-spacing:-.5px;
-        color:#18223c;
-        margin:0 0 5px;
+        font-family: Manrope,sans-serif;
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -.5px;
+        color: #18223c;
+        margin: 0 0 5px;
     }
 
     .section-sub {
-        font-size:12px;
-        color:#78839a;
-        margin-bottom:16px;
+        font-size: 12px;
+        color: #78839a;
+        margin-bottom: 16px;
     }
 
     .surface {
-        background:linear-gradient(145deg,#ffffff 0%,#f9faff 100%);
-        border:1px solid #e6eaf3;
-        border-radius:20px;
-        box-shadow:0 12px 28px rgba(31,48,91,.07),
+        background: linear-gradient(145deg,#ffffff 0%,#f9faff 100%);
+        border: 1px solid #e6eaf3;
+        border-radius: 20px;
+        box-shadow: 0 12px 28px rgba(31,48,91,.07),
         0 2px 5px rgba(31,48,91,.035),
         inset 0 1px 0 #fff;
-        padding:22px 24px;
+        padding: 22px 24px;
     }
 
     .metric {
-        background:linear-gradient(145deg,#fff,#f5f7ff);
-        border:1px solid #e5e9f4;
-        border-radius:17px;
-        padding:17px 19px;
-        box-shadow:0 8px 20px rgba(31,48,91,.055),
+        background: linear-gradient(145deg,#fff,#f5f7ff);
+        border: 1px solid #e5e9f4;
+        border-radius: 17px;
+        padding: 17px 19px;
+        box-shadow: 0 8px 20px rgba(31,48,91,.055),
         inset 0 1px 0 #fff;
     }
 
     .metric-label {
-        font-size:10px;
-        text-transform:uppercase;
-        letter-spacing:1.3px;
-        color:#7d879b;
-        font-weight:700;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1.3px;
+        color: #7d879b;
+        font-weight: 700;
     }
 
     .metric-value {
-        font-family:Manrope,sans-serif;
-        font-size:25px;
-        font-weight:800;
-        color:#18223c;
-        margin-top:5px;
+        font-family: Manrope,sans-serif;
+        font-size: 25px;
+        font-weight: 800;
+        color: #18223c;
+        margin-top: 5px;
     }
 
     .metric-note {
-        font-size:10px;
-        color:#8a94a8;
-        margin-top:2px;
+        font-size: 10px;
+        color: #8a94a8;
+        margin-top: 2px;
     }
 
     .question-card {
-        background:linear-gradient(145deg,#fff 0%,#f8faff 100%);
-        border:1px solid #e2e7f2;
-        border-radius:22px;
-        padding:25px 27px;
-        margin:15px 0;
-        box-shadow:0 16px 34px rgba(30,47,91,.085),
+        background: linear-gradient(145deg,#fff 0%,#f8faff 100%);
+        border: 1px solid #e2e7f2;
+        border-radius: 22px;
+        padding: 25px 27px;
+        margin: 15px 0;
+        box-shadow: 0 16px 34px rgba(30,47,91,.085),
         0 3px 7px rgba(30,47,91,.035),
         inset 0 1px 0 white;
     }
 
     .question-label {
-        font-size:10px;
-        text-transform:uppercase;
-        letter-spacing:1.7px;
-        color:#5269c9;
-        font-weight:800;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1.7px;
+        color: #5269c9;
+        font-weight: 800;
     }
 
     .question-text {
-        font-family:Manrope,sans-serif;
-        font-size:21px;
-        line-height:1.48;
-        font-weight:750;
-        color:#17213a;
-        margin-top:10px;
+        font-family: Manrope,sans-serif;
+        font-size: 21px;
+        line-height: 1.48;
+        font-weight: 750;
+        color: #17213a;
+        margin-top: 10px;
     }
 
     .question-meta {
-        font-size:11px;
-        color:#8993a7;
-        margin-top:12px;
+        font-size: 11px;
+        color: #8993a7;
+        margin-top: 12px;
     }
 
     .progress-track {
-        height:7px;
-        background:#e7ebf4;
-        border-radius:20px;
-        overflow:hidden;
-        margin:10px 0 17px;
+        height: 7px;
+        background: #e7ebf4;
+        border-radius: 20px;
+        overflow: hidden;
+        margin: 10px 0 17px;
     }
 
     .progress-fill {
-        height:100%;
-        border-radius:20px;
-        background:linear-gradient(90deg,#6e86ff,#3659e3);
-        box-shadow:0 2px 8px rgba(54,89,227,.28);
+        height: 100%;
+        border-radius: 20px;
+        background: linear-gradient(90deg,#6e86ff,#3659e3);
+        box-shadow: 0 2px 8px rgba(54,89,227,.28);
     }
 
     .result-hero {
         background:
             radial-gradient(circle at 90% 10%,rgba(134,157,255,.27),transparent 25%),
             linear-gradient(130deg,#111a33,#243d83);
-        border-radius:23px;
-        padding:30px;
-        color:white;
-        box-shadow:0 18px 36px rgba(22,35,78,.18),
+        border-radius: 23px;
+        padding: 30px;
+        color: white;
+        box-shadow: 0 18px 36px rgba(22,35,78,.18),
         inset 0 1px 0 rgba(255,255,255,.15);
     }
 
     .result-hero h2 {
-        font-family:Manrope,sans-serif;
-        color:white;
-        font-size:32px;
-        margin:0 0 7px;
-        font-weight:800;
+        font-family: Manrope,sans-serif;
+        color: white;
+        font-size: 32px;
+        margin: 0 0 7px;
+        font-weight: 800;
     }
 
     .result-hero p {
-        color:#d5ddf7;
-        margin:0;
-        font-size:13px;
+        color: #d5ddf7;
+        margin: 0;
+        font-size: 13px;
     }
 
     .status-pill {
-        display:inline-block;
-        padding:5px 9px;
-        border-radius:30px;
-        font-size:10px;
-        font-weight:800;
-        letter-spacing:.5px;
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .5px;
     }
 
     .correct-pill {
-        background:#e7f6ef;
-        color:#16734f;
+        background: #e7f6ef;
+        color: #16734f;
     }
 
     .wrong-pill {
-        background:#fff0f1;
-        color:#b73549;
+        background: #fff0f1;
+        color: #b73549;
     }
 
     .neutral-pill {
-        background:#edf1ff;
-        color:#4058c5;
+        background: #edf1ff;
+        color: #4058c5;
     }
 
     div.stButton > button {
-        border-radius:11px;
-        border:1px solid #dce2ef;
-        min-height:42px;
-        font-weight:700;
-        font-size:12px;
-        letter-spacing:.15px;
-        transition:all .18s ease;
-        box-shadow:0 3px 8px rgba(31,48,91,.045);
+        border-radius: 11px;
+        border: 1px solid #dce2ef;
+        min-height: 42px;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: .15px;
+        transition: all .18s ease;
+        box-shadow: 0 3px 8px rgba(31,48,91,.045);
     }
 
     div.stButton > button:hover {
-        border-color:#9aabf7;
-        color:#2948c8;
-        transform:translateY(-1px);
-        box-shadow:0 8px 16px rgba(54,89,227,.12);
+        border-color: #9aabf7;
+        color: #2948c8;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 16px rgba(54,89,227,.12);
     }
 
     div.stButton > button[kind="primary"] {
-        background:linear-gradient(135deg,#526ff0,#3153d7);
-        color:#fff;
-        border:1px solid #3858d5;
-        box-shadow:0 8px 16px rgba(54,89,227,.23);
+        background: linear-gradient(135deg,#526ff0,#3153d7);
+        color: #fff;
+        border: 1px solid #3858d5;
+        box-shadow: 0 8px 16px rgba(54,89,227,.23);
     }
 
     div.stButton > button[kind="primary"]:hover {
-        background:linear-gradient(135deg,#4564e8,#2444c7);
-        color:#fff;
+        background: linear-gradient(135deg,#4564e8,#2444c7);
+        color: #fff;
     }
 
     div[data-testid="stTextInput"] input,
     div[data-testid="stNumberInput"] input,
     div[data-testid="stSelectbox"] > div,
     div[data-testid="stTextArea"] textarea {
-        border-radius:11px !important;
+        border-radius: 11px !important;
     }
 
     div[role="radiogroup"] {
-        gap:9px;
+        gap: 9px;
     }
 
     div[role="radiogroup"] label {
-        background:#fff;
-        border:1px solid #e3e8f2;
-        border-radius:12px;
-        padding:11px 14px;
-        transition:all .15s ease;
+        background: #fff;
+        border: 1px solid #e3e8f2;
+        border-radius: 12px;
+        padding: 11px 14px;
+        transition: all .15s ease;
     }
 
     div[role="radiogroup"] label:hover {
-        border-color:#aab8f5;
-        background:#f8f9ff;
+        border-color: #aab8f5;
+        background: #f8f9ff;
     }
 
     div[role="radiogroup"] label[data-checked="true"] {
-        border-color:#5873eb;
-        background:#f0f3ff;
-        box-shadow:0 0 0 2px rgba(83,111,232,.08);
+        border-color: #5873eb;
+        background: #f0f3ff;
+        box-shadow: 0 0 0 2px rgba(83,111,232,.08);
     }
 
     .sidebar-note {
-        border:1px solid rgba(255,255,255,.13);
-        background:rgba(255,255,255,.06);
-        border-radius:13px;
-        padding:13px;
-        color:#d6def5;
-        font-size:11px;
-        line-height:1.6;
+        border: 1px solid rgba(255,255,255,.13);
+        background: rgba(255,255,255,.06);
+        border-radius: 13px;
+        padding: 13px;
+        color: #d6def5;
+        font-size: 11px;
+        line-height: 1.6;
     }
 
     .footer-line {
-        text-align:center;
-        color:#98a1b3;
-        font-size:10px;
-        letter-spacing:1px;
-        margin-top:42px;
+        text-align: center;
+        color: #98a1b3;
+        font-size: 10px;
+        letter-spacing: 1px;
+        margin-top: 42px;
     }
 
     .small-muted {
-        font-size:11px;
-        color:#8791a5;
+        font-size: 11px;
+        color: #8791a5;
     }
+
+    /* SIDEBAR BUTTON FIX */
+
+    [data-testid="stSidebar"] div.stButton > button {
+        background: linear-gradient(135deg, #526ff0, #3153d7) !important;
+        color: #ffffff !important;
+        border: 1px solid #5873eb !important;
+        box-shadow: 0 6px 15px rgba(54, 89, 227, 0.25) !important;
+    }
+
+    [data-testid="stSidebar"] div.stButton > button:hover {
+        background: linear-gradient(135deg, #4564e8, #2444c7) !important;
+        color: #ffffff !important;
+        transform: translateY(-1px);
+    }
+
     </style>
     """,
     unsafe_allow_html=True,
@@ -443,6 +460,7 @@ st.markdown(
 
 def get_api_key() -> str | None:
     """Read the API key from Streamlit secrets or environment."""
+
     try:
         secret_key = st.secrets.get("GROQ_API_KEY", "")
     except Exception:
@@ -453,6 +471,7 @@ def get_api_key() -> str | None:
 
 def clean_json_response(raw: str) -> dict[str, Any]:
     """Parse JSON even if the model adds Markdown fences."""
+
     cleaned = raw.strip()
 
     cleaned = re.sub(
@@ -468,6 +487,7 @@ def clean_json_response(raw: str) -> dict[str, Any]:
         data = json.loads(cleaned)
 
     except json.JSONDecodeError:
+
         start = cleaned.find("{")
         end = cleaned.rfind("}")
 
@@ -679,6 +699,7 @@ def reset_to_setup() -> None:
         "quiz_topic",
         "quiz_difficulty",
     ):
+
         st.session_state.pop(key, None)
 
 
@@ -725,7 +746,7 @@ def score_quiz() -> tuple[int, int]:
 with st.sidebar:
 
     st.markdown(
-        """
+        textwrap.dedent("""
         <div class="brand-row">
             <div class="brand-mark">Q</div>
             <div>
@@ -733,7 +754,7 @@ with st.sidebar:
                 <div class="brand-sub">ASSESSMENT STUDIO</div>
             </div>
         </div>
-        """,
+        """),
         unsafe_allow_html=True,
     )
 
@@ -749,9 +770,13 @@ with st.sidebar:
     st.markdown("**AI engine**")
 
     st.markdown(
-        '<div class="sidebar-note"><b>Groq Cloud</b><br>'
-        f'Model: {MODEL_ID}<br>'
-        'Hosted inference · No local model required</div>',
+        textwrap.dedent(f"""
+        <div class="sidebar-note">
+            <b>Groq Cloud</b><br>
+            Model: {MODEL_ID}<br>
+            Hosted inference · No local model required
+        </div>
+        """),
         unsafe_allow_html=True,
     )
 
@@ -782,16 +807,13 @@ with st.sidebar:
 # ============================================================
 
 st.markdown(
-    """
+    textwrap.dedent("""
     <div class="hero">
         <div class="hero-kicker">
             AI-powered learning workspace
         </div>
 
-        <h1>
-            Knowledge, put<br>
-            to the test.
-        </h1>
+        <h1>Knowledge, put<br>to the test.</h1>
 
         <p>
             Build a focused assessment around any subject.
@@ -806,7 +828,7 @@ st.markdown(
             INSTANT FEEDBACK
         </span>
     </div>
-    """,
+    """),
     unsafe_allow_html=True,
 )
 
@@ -912,7 +934,7 @@ if "quiz_data" not in st.session_state:
         )
 
         st.markdown(
-            """
+            textwrap.dedent("""
             <div class="surface">
 
                 <div class="metric-label">
@@ -980,7 +1002,7 @@ if "quiz_data" not in st.session_state:
                 </div>
 
             </div>
-            """,
+            """),
             unsafe_allow_html=True,
         )
 
